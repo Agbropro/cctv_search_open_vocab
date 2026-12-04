@@ -1,0 +1,7 @@
+*.env
+captures/
+cameras.json
+yoloe-26m-seg.pt
+mobileclip2_b.ts
+__pycache__/
+*.pyc
