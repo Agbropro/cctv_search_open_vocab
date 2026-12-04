@@ -1,0 +1,50 @@
+{
+  "_note": "Kredensial jangan ditulis langsung. Pakai ${NAMA_ENV}, nanti di-expand saat load. Untuk pencarian, pakai SUB-STREAM (resolusi rendah) supaya decode ringan.",
+  "defaults": {
+    "process_fps": 5
+  },
+  "cameras": [
+    {
+      "id": "cam-papandayan",
+      "name": "Ruang Papandayan",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.173/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-ba",
+      "name": "Ruang BA",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.172/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-tangga-lt3",
+      "name": "Tangga lantai 3",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.148/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-control-room",
+      "name": "Ruang Control Room",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.154/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-skn",
+      "name": "Ruang SKN",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.103/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-product",
+      "name": "Ruang Product",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.171/ISAPI/Streaming/channels/1",
+      "enabled": true
+    },
+    {
+      "id": "cam-operational-lt4",
+      "name": "Ruang Oprational lantai 4",
+      "url": "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.158/ISAPI/Streaming/channels/1",
+      "enabled": true
+    }
+  ]
+}

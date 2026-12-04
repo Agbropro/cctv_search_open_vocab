@@ -1,7 +1,26 @@
+# Virtual environments and credentials
+.env/
+.venv/
+venv/
 *.env
+!.env.example
+
+# Runtime output
 captures/
-cameras.json
-yoloe-26m-seg.pt
-mobileclip2_b.ts
+captures_vlm/
+captures_demo/
+*.jsonl
+
+# Local model artifacts
+*.pt
+*.ts
+
+# Python/tooling caches
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local overrides
+cameras.local.json

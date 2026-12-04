@@ -1,4 +1,5 @@
-# Install torch sesuai CUDA di mesin kamu dulu: https://pytorch.org/get-started/locally/
-ultralytics>=8.4.0        # YOLOE-26 butuh 8.4.0 ke atas
-opencv-python-headless>=4.9   # gunakan opencv-python jika butuh cv2.imshow
-numpy
+# Install torch sesuai CUDA mesin lebih dulu: https://pytorch.org/get-started/locally/
+ultralytics>=8.4,<9
+opencv-python-headless>=4.9,<6
+numpy>=1.26,<3
+gradio>=6.33,<7
