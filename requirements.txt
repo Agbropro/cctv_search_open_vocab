@@ -3,3 +3,4 @@ ultralytics>=8.4,<9
 opencv-python-headless>=4.9,<6
 numpy>=1.26,<3
 gradio>=6.33,<7
+pydantic
