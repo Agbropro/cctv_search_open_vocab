@@ -11,7 +11,7 @@ PARSE_SCHEMA: dict[str, object] = {
     "type": "object",
     "properties": {
         "target": {"type": "string", "enum": [t.value for t in Target]},
-        "attributes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "attributes": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"type": "string", "minLength": 1}},
     },
     "required": ["target", "attributes"],
 }
