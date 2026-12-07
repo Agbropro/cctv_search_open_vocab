@@ -1,37 +1,26 @@
+"""Static lookups for query interpretation."""
 
-from src.domain.constants import COCO_IDS
+from src.domain.enums import Target
 
-COCO_CONTEXT_MAP:  tuple[tuple[tuple[str, ...], str], ...] = (
-        (("motor", "motorcycle"), "motorcycle"),
-        (("sepeda", "bicycle"), "bicycle"),
-        (("mobil", "car"), "car"),
-        (("truk", "truck"), "truck"),
-        (("bus",), "bus"),
-        (("anjing", "dog"), "dog"),
-        (("kucing", "cat"), "cat"),
-    )
+COCO_CONTEXT_KEYWORDS: tuple[tuple[tuple[str, ...], Target], ...] = (
+    (("motor", "motorcycle"), Target.MOTORCYCLE),
+    (("sepeda", "bicycle"), Target.BICYCLE),
+    (("mobil", "car"), Target.CAR),
+    (("truk", "truck"), Target.TRUCK),
+    (("bus",), Target.BUS),
+    (("anjing", "dog"), Target.DOG),
+    (("kucing", "cat"), Target.CAT),
+    (("orang", "person"), Target.PERSON),
+)
 
-COLO_MAPPING: dict[str, str] =  {
-            "hijau tua": "dark green",
-            "biru tua": "dark blue",
-            "biru muda": "light blue",
-            "hijau": "green",
-            "biru": "blue",
-            "merah": "red",
-            "hitam": "black",
-            "putih": "white",
-            "kuning": "yellow",
-        }
-    
-LLM_PARSE = {
-    "type": "object",
-    "properties": {
-        "target": {"type": "string", "enum": list(COCO_IDS)},
-        "attributes": {
-            "type": "array",
-            "minItems": 1,
-            "items": {"type": "string"},
-        },
-    },
-    "required": ["target", "attributes"],
+COLO_MAPPING: dict[str, str] = {
+    "hijau tua": "dark green",
+    "biru tua": "dark blue",
+    "biru muda": "light blue",
+    "hijau": "green",
+    "biru": "blue",
+    "merah": "red",
+    "hitam": "black",
+    "putih": "white",
+    "kuning": "yellow",
 }

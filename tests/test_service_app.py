@@ -106,7 +106,7 @@ class SearchServiceIntegrationTests(unittest.TestCase):
                 self.started = threading.Event()
                 self.release = threading.Event()
 
-            def understand(self, raw, generation):
+            def interpret(self, raw, generation):
                 self.started.set()
                 self.release.wait(2.0)
                 return Query(raw, "person", ("is visible",), generation)
@@ -132,10 +132,10 @@ class SearchServiceIntegrationTests(unittest.TestCase):
 
     def test_failed_replacement_does_not_leave_old_query_active(self):
         class FailsSecondQuery(FakeQueryInterpreter):
-            def understand(self, raw, generation):
+            def interpret(self, raw, generation):
                 if raw == "bad replacement":
                     raise QueryUnderstandingError("simulated outage")
-                return super().understand(raw, generation)
+                return super().interpret(raw, generation)
 
         with tempfile.TemporaryDirectory() as folder:
             service = SearchService.demo(

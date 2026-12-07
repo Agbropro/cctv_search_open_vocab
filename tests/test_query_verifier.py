@@ -10,7 +10,7 @@ from core.verifier import FakeVerifier, Verdict, decide
 
 class QueryTests(unittest.TestCase):
     def test_fake_parser_splits_common_attributes(self):
-        query = FakeQueryInterpreter().understand(
+        query = FakeQueryInterpreter().interpret(
             "Cari orang berbaju hijau tua membawa laptop dengan tangan kanan",
             7,
         )

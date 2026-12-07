@@ -671,7 +671,7 @@ class SearchService:
             except queue.Empty:
                 continue
             try:
-                query = self.interpreter.understand(command.raw, command.generation)
+                query = self.interpreter.interpret(command.raw, command.generation)
             except QueryUnderstandingError as exc:
                 with self._lock:
                     current = (
