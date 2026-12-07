@@ -1,0 +1,40 @@
+# Default configuration for CCTV Chat Search.
+# CLI flags override any value here.
+
+app:
+  log_level: INFO
+  demo: false
+  demo_cameras: 7
+  output: captures_vlm
+
+files:
+  cameras: cameras.json
+  env_file: credentials.env
+
+detector:
+  model: yolo26s.pt
+  tracker: bytetrack.yaml
+  device: auto
+  image_size: 960
+  min_box_height: 80
+  det_conf: 0.65
+
+search:
+  attr_threshold: 0.65
+  fps: 5.0
+  match_hold: 8.0
+  retention_days: 14
+
+vlm:
+  host: http://127.0.0.1:11434
+  model: qwen2.5vl:3b
+  query_timeout: 180.0
+  timeout: 180.0
+
+server:
+  name: 127.0.0.1
+  port: 7860
+
+auth:
+  username: nusapala
+  password: nusapala01

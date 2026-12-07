@@ -8,7 +8,9 @@ import unittest
 import warnings
 from pathlib import Path
 
-from app import _auth, build_service, create_app, parse_args
+from dataclasses import replace
+
+from app import _auth, build_service, create_app, load_config
 from src.adapter.fake_query import FakeQueryInterpreter
 from src.adapter.fake_verifier import FakeVerifier
 from src.domain.models import CameraConfigError, Detection, Query
@@ -266,18 +268,13 @@ class SearchServiceIntegrationTests(unittest.TestCase):
 class AppTests(unittest.TestCase):
     def test_dashboard_builds_without_starting_service(self):
         with tempfile.TemporaryDirectory() as folder:
-            args = parse_args(
-                [
-                    "--demo",
-                    "--demo-cameras",
-                    "2",
-                    "--output",
-                    folder,
-                    "--auth-user",
-                    "operator",
-                    "--auth-password",
-                    "a-strong-password",
-                ]
+            args = replace(
+                load_config(),
+                demo=True,
+                demo_cameras=2,
+                output=folder,
+                auth_user="operator",
+                auth_password="a-strong-password",
             )
             service = build_service(args)
             # Gradio 6.33 creates short-lived asyncio validators while building
@@ -296,19 +293,9 @@ class AppTests(unittest.TestCase):
 
     def test_authentication_is_required_and_rejects_example_password(self):
         with self.assertRaises(CameraConfigError):
-            _auth(parse_args(["--demo"]))
+            _auth(replace(load_config(), auth_user=None, auth_password=None))
         with self.assertRaises(CameraConfigError):
-            _auth(
-                parse_args(
-                    [
-                        "--demo",
-                        "--auth-user",
-                        "operator",
-                        "--auth-password",
-                        "replace-with-password",
-                    ]
-                )
-            )
+            _auth(replace(load_config(), auth_user="operator", auth_password="replace-with-password"))
 
 
 if __name__ == "__main__":

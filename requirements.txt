@@ -1,6 +1,8 @@
 # Install torch sesuai CUDA mesin lebih dulu: https://pytorch.org/get-started/locally/
+torch>=2.0
 ultralytics>=8.4,<9
 opencv-python-headless>=4.9,<6
 numpy>=1.26,<3
 gradio>=6.33,<7
-pydantic
+pyyaml>=6.0
+pydantic>=2

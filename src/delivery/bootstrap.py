@@ -1,6 +1,6 @@
-"""Composition root: builds a SearchService from CLI args."""
+"""Composition root: builds a SearchService from app config."""
 
-import argparse
+from typing import Protocol
 
 from src.adapter.camera_config import load_cameras
 from src.adapter.detector import UltralyticsByteTrackDetector
@@ -12,7 +12,30 @@ from src.domain.models import ServiceSettings
 from src.service import SearchService
 
 
-def build_service(args: argparse.Namespace) -> SearchService:
+class Settings(Protocol):
+    """Config object with the fields build_service needs."""
+
+    det_conf: float
+    attr_threshold: float
+    fps: float
+    imgsz: int
+    min_box: int
+    match_hold: float
+    retention_days: int
+    demo: bool
+    demo_cameras: int
+    output: str
+    cameras: str
+    ollama: str
+    vlm: str
+    query_timeout: float
+    vlm_timeout: float
+    detector: str
+    tracker: str
+    device: str
+
+
+def build_service(args: Settings) -> SearchService:
     """Wire adapters and settings into a SearchService."""
     settings = ServiceSettings(
         det_conf=args.det_conf,
