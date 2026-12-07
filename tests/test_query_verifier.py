@@ -4,8 +4,9 @@ import unittest
 
 import numpy as np
 
-from core.query import FakeQueryInterpreter, Query
-from core.verifier import FakeVerifier, Verdict, decide
+from src.adapter.fake_query import FakeQueryInterpreter
+from src.adapter.fake_verifier import FakeVerifier
+from src.domain.models import Query, Verdict, decide
 
 
 class QueryTests(unittest.TestCase):

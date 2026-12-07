@@ -1,4 +1,4 @@
-"""Camera capture adapters: synthetic demo stream."""
+"""Camera capture adapters: RTSP stream and synthetic demo stream."""
 
 import threading
 import time
@@ -6,8 +6,64 @@ import time
 import cv2
 import numpy as np
 
-from cctv_search import CameraCfg, Snapshot
+from src.domain.models import CameraCfg, Snapshot
 from src.ports.camera import CameraStream
+
+
+class RtspCameraStream(CameraStream, threading.Thread):
+    """Captures an RTSP/URL stream, reconnecting on failure and keeping the latest frame."""
+
+    def __init__(self, cfg: CameraCfg, stop_event: threading.Event) -> None:
+        threading.Thread.__init__(self, daemon=True, name=f"cam-{cfg.id}")
+        self.cfg, self.stop_event = cfg, stop_event
+        self.interval = 1.0 / max(cfg.process_fps, 0.1)
+        self.online, self.reconnects, self.last_error = False, 0, None
+        self._lock = threading.Lock()
+        self._snap: Snapshot | None = None
+
+    def set_process_fps(self, value: float) -> None:
+        """Set the capture frame rate."""
+        self.interval = 1.0 / max(float(value), 0.1)
+
+    def snapshot(self, max_age: float = 5.0) -> Snapshot | None:
+        """Return the latest frame snapshot, or None if stale."""
+        with self._lock:
+            snap = self._snap
+        return snap if snap and time.time() - snap.ts <= max_age else None
+
+    def _open(self):
+        params = [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 8000, cv2.CAP_PROP_READ_TIMEOUT_MSEC, 8000]
+        cap = cv2.VideoCapture(self.cfg.url, cv2.CAP_FFMPEG, params)
+        if not cap.isOpened():
+            cap.release()
+            return None
+        return cap
+
+    def run(self) -> None:
+        """Grab frames until stopped, reconnecting with backoff."""
+        backoff = 1.0
+        while not self.stop_event.is_set():
+            cap = self._open()
+            if cap is None:
+                self.online = False
+                self.stop_event.wait(backoff)
+                backoff = min(backoff * 2, 30.0)
+                continue
+            backoff, self.online, last_keep = 1.0, True, 0.0
+            while not self.stop_event.is_set():
+                if not cap.grab():
+                    break
+                now = time.monotonic()
+                if now - last_keep >= self.interval:
+                    ok, frame = cap.retrieve()
+                    if ok and frame is not None:
+                        last_keep = now
+                        with self._lock:
+                            seq = (self._snap.seq if self._snap else 0) + 1
+                            self._snap = Snapshot(seq, time.time(), frame)
+            cap.release()
+            self.online = False
+            self.reconnects += 1
 
 
 class SyntheticCameraStream(threading.Thread, CameraStream):

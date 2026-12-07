@@ -5,10 +5,12 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from core.query import FakeQueryInterpreter
-from core.service import SearchService, ServiceSettings, SyntheticCameraStream, FakeDetector
-from core.verifier import FakeVerifier
-from cctv_search import CameraCfg
+from src.adapter.camera import SyntheticCameraStream
+from src.adapter.detector import FakeDetector
+from src.adapter.fake_query import FakeQueryInterpreter
+from src.adapter.fake_verifier import FakeVerifier
+from src.domain.models import CameraCfg, ServiceSettings
+from src.service import SearchService
 
 
 class RetentionTests(unittest.TestCase):

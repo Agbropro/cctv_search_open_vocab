@@ -188,3 +188,29 @@ class QueryCommand:
 
     raw: str
     generation: int
+
+
+@dataclass(frozen=True, slots=True)
+class CameraCfg:
+    """Static configuration for one camera."""
+
+    id: str
+    name: str
+    url: str
+    process_fps: float
+
+
+@dataclass(frozen=True, slots=True)
+class Snapshot:
+    """One captured frame with its sequence number and timestamp."""
+
+    seq: int
+    ts: float
+    frame: "np.ndarray"
+
+
+class CameraConfigError(ValueError):
+    """Raised when camera configuration is invalid or incomplete."""
+
+
+decide = VerificationResult.decide

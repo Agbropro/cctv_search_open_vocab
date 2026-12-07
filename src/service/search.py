@@ -20,10 +20,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from cctv_search import CameraCfg, Snapshot
-from src.adapter.camera import SyntheticCameraStream
+from src.adapter.camera import RtspCameraStream, SyntheticCameraStream
 from src.adapter.detector import FakeDetector
 from src.domain.models import (
+    CameraCfg,
     CameraRuntime,
     CameraView,
     Detection,
@@ -31,6 +31,7 @@ from src.domain.models import (
     QueryCommand,
     SearchEvent,
     ServiceSettings,
+    Snapshot,
     TrackState,
     VerificationJob,
     VerificationResult,
@@ -64,132 +65,6 @@ def _crop_quality(crop: np.ndarray, box: Sequence[float]) -> float:
     return area * (0.5 + min(sharpness, 300.0) / 300.0)
 
 
-class UltralyticsByteTrackDetector:
-    """YOLO detector with independent ByteTrack state for each camera.
-
-    Ultralytics attaches tracker state to its predictor.  Independent model
-    wrappers prevent IDs from different cameras from contaminating each other.
-    Instances are created lazily only after a query becomes active.
-    """
-
-    def __init__(
-        self,
-        model: str = "yolo26s.pt",
-        tracker: str = "bytetrack.yaml",
-        device: str = "auto",
-        image_size: int = 960,
-    ) -> None:
-        self.model_path = model
-        self.tracker = tracker
-        self.device = pick_device(device)
-        self.image_size = image_size
-        self._models: dict[str, object] = {}
-
-    def _model(self, camera_id: str):
-        if camera_id not in self._models:
-            from ultralytics import YOLO
-
-            self._models[camera_id] = YOLO(self.model_path)
-        return self._models[camera_id]
-
-    def track(self, camera_id: str, frame: np.ndarray, query: Query, confidence: float) -> list[Detection]:
-        result = self._model(camera_id).track(
-            frame,
-            persist=True,
-            classes=[query.target.coco_id],
-            conf=confidence,
-            imgsz=self.image_size,
-            device=self.device,
-            tracker=self.tracker,
-            verbose=False,
-        )[0]
-        if result.boxes is None or result.boxes.id is None:
-            return []
-        ids = result.boxes.id.int().cpu().tolist()
-        boxes = result.boxes.xyxy.cpu().numpy()
-        confidences = result.boxes.conf.cpu().tolist()
-        return [
-            Detection(int(track_id), tuple(float(value) for value in box), float(score))
-            for track_id, box, score in zip(ids, boxes, confidences)
-        ]
-
-    def reset(self) -> None:
-        self._models.clear()
-
-
-class FakeDetector:
-    """Deterministic detector for demo mode and end-to-end tests."""
-
-    def track(self, camera_id: str, frame: np.ndarray, query: Query, confidence: float) -> list[Detection]:
-        height, width = frame.shape[:2]
-        seed = sum(ord(char) for char in camera_id) % max(1, width // 4)
-        travel = max(1, width // 3)
-        x1 = int(width * 0.25 + (time.monotonic() * 25 + seed) % travel)
-        y1 = int(height * 0.18)
-        x2 = min(width - 1, x1 + max(40, int(width * 0.18)))
-        y2 = min(height - 1, y1 + max(90, int(height * 0.68)))
-        return [Detection(1, (float(x1), float(y1), float(x2), float(y2)), 0.93)]
-
-    def reset(self) -> None:
-        return None
-
-
-class SyntheticCameraStream(threading.Thread):
-    """In-memory moving scene used when `app.py --demo` is selected."""
-
-    def __init__(self, cfg: CameraCfg, stop_event: threading.Event) -> None:
-        super().__init__(daemon=True, name=f"synthetic-{cfg.id}")
-        self.cfg = cfg
-        self.stop_event = stop_event
-        self.online = False
-        self.reconnects = 0
-        self.last_error: str | None = None
-        self._lock = threading.Lock()
-        self._snapshot: Snapshot | None = None
-        self._process_fps = cfg.process_fps
-
-    def set_process_fps(self, value: float) -> None:
-        value = float(value)
-        if value <= 0:
-            raise ValueError("process_fps harus lebih besar dari nol")
-        with self._lock:
-            self._process_fps = value
-
-    def snapshot(self, max_age: float = 5.0) -> Snapshot | None:
-        with self._lock:
-            snapshot = self._snapshot
-        return snapshot if snapshot and time.time() - snapshot.ts <= max_age else None
-
-    def run(self) -> None:
-        self.online = True
-        sequence = 0
-        hue = sum(ord(char) for char in self.cfg.id) % 180
-        while True:
-            with self._lock:
-                interval = 1.0 / max(self._process_fps, 0.1)
-            if self.stop_event.wait(interval):
-                break
-            sequence += 1
-            hsv = np.full((360, 640, 3), (hue, 90, 55), dtype=np.uint8)
-            frame = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
-            position = int((sequence * 9) % 410) + 80
-            cv2.rectangle(frame, (position, 80), (position + 90, 325), (45, 110, 45), -1)
-            cv2.circle(frame, (position + 45, 55), 28, (120, 170, 210), -1)
-            cv2.putText(
-                frame,
-                f"DEMO - {self.cfg.name}",
-                (16, 28),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.65,
-                (255, 255, 255),
-                2,
-                cv2.LINE_AA,
-            )
-            with self._lock:
-                self._snapshot = Snapshot(sequence, time.time(), frame)
-        self.online = False
-
-
 class SearchService:
     def __init__(
         self,
@@ -200,7 +75,7 @@ class SearchService:
         *,
         output_dir: str | Path = "captures_vlm",
         settings: ServiceSettings | None = None,
-        stream_factory: Callable[[CameraCfg, threading.Event], object] = CameraStream,
+        stream_factory: Callable[[CameraCfg, threading.Event], object] = RtspCameraStream,
         event_limit: int = 500,
     ) -> None:
         if not cameras:

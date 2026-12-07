@@ -3,12 +3,23 @@
 import time
 from typing import TYPE_CHECKING
 
-from cctv_search import pick_device
 from src.domain.models import Detection, Query
 from src.ports.detector import Detector
 
 if TYPE_CHECKING:
     import numpy as np
+
+
+def pick_device(arg: str) -> str:
+    """Resolve 'auto' to cuda device '0' if available, else 'cpu'."""
+    if arg != "auto":
+        return arg
+    try:
+        import torch
+
+        return "0" if torch.cuda.is_available() else "cpu"
+    except Exception:
+        return "cpu"
 
 
 class UltralyticsByteTrackDetector(Detector):

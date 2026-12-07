@@ -9,10 +9,11 @@ import warnings
 from pathlib import Path
 
 from app import _auth, build_service, create_app, parse_args
-from cctv_search import CameraConfigError
-from core.query import FakeQueryInterpreter, Query, QueryUnderstandingError
-from core.service import Detection, SearchService
-from core.verifier import FakeVerifier
+from src.adapter.fake_query import FakeQueryInterpreter
+from src.adapter.fake_verifier import FakeVerifier
+from src.domain.models import CameraConfigError, Detection, Query
+from src.ports.query import QueryError as QueryUnderstandingError
+from src.service import SearchService
 
 
 class SearchServiceIntegrationTests(unittest.TestCase):

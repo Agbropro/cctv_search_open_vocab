@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 
-from cctv_search import CameraCfg, Snapshot
+from src.domain.models import CameraCfg, Snapshot
 
 
 class CameraStream(ABC):
