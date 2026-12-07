@@ -1,6 +1,7 @@
 """Outbound port for verifying a crop against query attributes."""
 
-from typing import TYPE_CHECKING, Protocol
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
 
 from src.domain.models import Query, VerificationResult
 
@@ -12,9 +13,10 @@ class VerificationError(RuntimeError):
     """Raised when a crop cannot be verified."""
 
 
-class Verifier(Protocol):
+class Verifier(ABC):
     """Port implemented by every visual verification adapter."""
 
+    @abstractmethod
     def verify(self, query: Query, crop: "np.ndarray", threshold: float) -> VerificationResult:
         """Verify a crop against the query attributes."""
         ...

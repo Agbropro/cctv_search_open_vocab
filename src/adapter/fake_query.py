@@ -5,10 +5,10 @@ import re
 from src.domain.constants import COCO_CONTEXT_KEYWORDS, COLO_MAPPING
 from src.domain.enums import Target
 from src.domain.models import Query
-from src.ports.query import QueryError
+from src.ports.query import QueryError, QueryInterpreter
 
 
-class FakeQueryInterpreter:
+class FakeQueryInterpreter(QueryInterpreter):
     """Keyword parser that never calls a model."""
 
     def interpret(self, raw: str, generation: int) -> Query:

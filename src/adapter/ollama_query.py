@@ -5,7 +5,7 @@ import json
 from src.adapter.ollama_client import ollama_chat
 from src.domain.enums import Target
 from src.domain.models import Query
-from src.ports.query import QueryError
+from src.ports.query import QueryError, QueryInterpreter
 
 PARSE_SCHEMA: dict[str, object] = {
     "type": "object",
@@ -27,7 +27,7 @@ PROMPT = (
 )
 
 
-class OllamaQueryInterpreter:
+class OllamaQueryInterpreter(QueryInterpreter):
     """Query interpreter backed by a local Ollama VLM."""
 
     def __init__(self, host: str = "http://127.0.0.1:11434", model: str = "qwen2.5vl:3b", timeout: float = 60.0):

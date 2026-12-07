@@ -9,7 +9,7 @@ import cv2
 from src.adapter.ollama_client import ollama_chat
 from src.domain.models import Query, Verdict, VerificationResult
 from src.ports.query import QueryError
-from src.ports.verifier import VerificationError
+from src.ports.verifier import VerificationError, Verifier
 
 if TYPE_CHECKING:
     import numpy as np
@@ -42,7 +42,7 @@ PROMPT = (
 )
 
 
-class OllamaVerifier:
+class OllamaVerifier(Verifier):
     """Verifier backed by a local Ollama VLM."""
 
     def __init__(self, host: str = "http://127.0.0.1:11434", model: str = "qwen2.5vl:3b", timeout: float = 120.0):

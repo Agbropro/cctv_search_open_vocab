@@ -3,12 +3,13 @@
 from typing import TYPE_CHECKING
 
 from src.domain.models import Query, Verdict, VerificationResult, VerdictValue
+from src.ports.verifier import Verifier
 
 if TYPE_CHECKING:
     import numpy as np
 
 
-class FakeVerifier:
+class FakeVerifier(Verifier):
     """Returns a fixed verdict for every attribute."""
 
     def __init__(self, verdict: VerdictValue = "true") -> None:
