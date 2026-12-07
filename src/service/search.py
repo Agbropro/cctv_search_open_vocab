@@ -5,6 +5,8 @@ and the append-only event history. UI handlers only enqueue commands and read
 snapshots from here.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import queue

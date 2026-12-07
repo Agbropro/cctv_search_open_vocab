@@ -83,6 +83,14 @@ class Query:
     attributes: tuple[str, ...]
     generation: int
 
+    def describe(self) -> str:
+        """Render a human-readable confirmation of the interpreted query."""
+        details = "\n".join(f"{index}. {attribute}" for index, attribute in enumerate(self.attributes, 1))
+        return (
+            f"Aku mengerti targetnya **{self.target}**, dengan ciri:\n{details}\n\n"
+            "Pemantauan semua kamera sudah dimulai. Ketik ulang bila tafsiran ini keliru."
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class Verdict:
