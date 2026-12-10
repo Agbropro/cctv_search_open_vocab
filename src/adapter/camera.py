@@ -10,11 +10,11 @@ from src.domain.models import CameraCfg, Snapshot
 from src.ports.camera import CameraStream
 
 
-class RtspCameraStream(CameraStream, threading.Thread):
+class RtspCameraStream(threading.Thread, CameraStream):
     """Captures an RTSP/URL stream, reconnecting on failure and keeping the latest frame."""
 
     def __init__(self, cfg: CameraCfg, stop_event: threading.Event) -> None:
-        threading.Thread.__init__(self, daemon=True, name=f"cam-{cfg.id}")
+        super().__init__(daemon=True, name=f"cam-{cfg.id}")
         self.cfg, self.stop_event = cfg, stop_event
         self.interval = 1.0 / max(cfg.process_fps, 0.1)
         self.online, self.reconnects, self.last_error = False, 0, None
@@ -67,7 +67,7 @@ class RtspCameraStream(CameraStream, threading.Thread):
 
 
 class SyntheticCameraStream(threading.Thread, CameraStream):
-    """In-memory moving scene used when `app.py --demo` is selected."""
+    """In-memory moving scene used when demo mode is enabled in YAML."""
 
     def __init__(self, cfg: CameraCfg, stop_event: threading.Event) -> None:
         super().__init__(daemon=True, name=f"synthetic-{cfg.id}")

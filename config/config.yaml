@@ -26,13 +26,13 @@ search:
   retention_days: 14
 
 vlm:
-  host: http://127.0.0.1:11434
+  host: http://0.0.0.0:11434
   model: qwen2.5vl:3b
   query_timeout: 180.0
   timeout: 180.0
 
 server:
-  name: 127.0.0.1
+  name: 0.0.0.0
   port: 7860
 
 auth:

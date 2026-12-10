@@ -97,9 +97,9 @@ def _load_runtime_environment(env_file: str) -> None:
 
 
 def _auth(config: Config) -> tuple[str, str]:
-    """Resolve and validate dashboard credentials (config.yaml, then env)."""
-    username = config.auth_user or os.environ.get("DASHBOARD_USER", "")
-    password = config.auth_password or os.environ.get("DASHBOARD_PASSWORD", "")
+    """Resolve and validate dashboard credentials, with environment overrides."""
+    username = os.environ.get("DASHBOARD_USER", config.auth_user or "")
+    password = os.environ.get("DASHBOARD_PASSWORD", config.auth_password or "")
     if not username or not password:
         raise CameraConfigError("Dashboard wajib memakai autentikasi. Isi auth di config.yaml atau DASHBOARD_USER/DASHBOARD_PASSWORD.")
     if password.startswith("replace-with"):

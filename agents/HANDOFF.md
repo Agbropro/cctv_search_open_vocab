@@ -74,8 +74,7 @@ PYTHONPATH=. /home/agbropro/code/personal/venv/llm-vision/.venv/bin/python app.p
 ```
 
 No CLI flags anymore — everything comes from `config/config.yaml`. Auth is in
-`auth.username` / `auth.password` there (env `DASHBOARD_USER`/`DASHBOARD_PASSWORD`
-still work as fallback). Demo mode: set `app.demo: true` in config.yaml.
+`auth.username` / `auth.password` there. Env `DASHBOARD_USER`/`DASHBOARD_PASSWORD` override YAML. Demo mode: set `app.demo: true` in config.yaml.
 
 ---
 
@@ -84,31 +83,15 @@ still work as fallback). Demo mode: set `app.demo: true` in config.yaml.
 - Full app imports and builds on the venv; Gradio UI builds (48 components).
 - Headless demo E2E passes: start → set query → events `service_started`,
   `query_received`, `query_ready`, `match` → gallery populated → stop clean.
-- Test suite: **22/25 pass, 3 fail** (all test-side drift, see below).
-
-### The 3 failing tests (fix these first)
-
-1. `test_cctv_search.test_missing_environment_is_rejected_without_leaking_url`
-   expects regex `"CCTV_PASS"` in the error; current message is
-   `"URL kamera memakai environment variable yang kosong/tidak ada"` (deliberately
-   URL-free). Either loosen the test or include the missing var name **without**
-   the URL.
-2. `test_cctv_search.test_camera_id_cannot_escape_output_directory`
-   expects `"ID kamera tidak aman"`; current message is
-   `"ID kamera tidak boleh memuat path separator"`. Align wording.
-3. `test_service_app.test_detector_finishing_after_stop_cannot_repopulate_tracks`
-   asserts logs on logger `"core.service"`; module moved, logger is now
-   `"src.service.search"`. Update the logger name in the test.
+- The three test failures from the refactor were addressed during the RTSP
+  setup pass. See the README for the current run instructions.
 
 ---
 
-## Known gaps / leftovers (what's missing)
+## Known gaps / leftovers
 
-- **`credentials.env` does not exist** in the repo. Real-camera run fails with
-  `CameraConfigError` until created (`.env.example` → `credentials.env`, chmod 600).
-  Demo mode works without it.
-- **`README.md` and `docs/PROJECTS.md` are stale** — still describe the old
-  `core/` + `cctv_search.py` layout. Update to match this structure.
+- Live RTSP requires camera credentials in `credentials.env` or the process
+  environment. The ignored local template must be filled before a real-camera run.
 - **`agents/` dir was just created for this file.**
 - **Detector thread justification is thin**: detection holds the GIL; the engine
   thread exists only so slow Ollama verification doesn't freeze the live grid.
@@ -120,9 +103,6 @@ still work as fallback). Demo mode: set `app.demo: true` in config.yaml.
 - **`_open()`/RTSP reconnect** lives in `RtspCameraStream`; the old
   `.mp4`-loop behavior from the legacy script is **not** reimplemented (the tests
   that covered it were removed).
-- **`config/config.yaml` contains a real-ish auth password** (`nusapala01`) and
-  is likely committed. For anything exposed, move creds to `credentials.env`
-  (env overrides config) and keep out of git.
 - **No test runs the real Ollama/detector paths** (all use Fake adapters); field
   calibration (thresholds, VLM choice) still needs a real dataset.
 

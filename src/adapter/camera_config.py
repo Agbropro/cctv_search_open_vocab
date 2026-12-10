@@ -37,7 +37,9 @@ def expand_env_strict(url: str, env: dict[str, str] | None = None) -> str:
     env = os.environ if env is None else env
     missing = [name for name in re.findall(r"\$\{([^}]+)\}", url) if not env.get(name)]
     if missing:
-        raise CameraConfigError("URL kamera memakai environment variable yang kosong/tidak ada")
+        names = ", ".join(dict.fromkeys(name for name in missing if name.isidentifier()))
+        message = "URL kamera memakai environment variable yang kosong/tidak ada"
+        raise CameraConfigError(f"{message}: {names}" if names else message)
     return re.sub(r"\$\{([^}]+)\}", lambda m: env[m.group(1)], url)
 
 

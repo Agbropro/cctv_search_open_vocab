@@ -3,12 +3,26 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
 
+from src.adapter.camera import RtspCameraStream
 from src.adapter.camera_config import expand_env_strict, load_cameras, load_env_file, mask_url
-from src.domain.models import CameraConfigError
+from src.domain.models import CameraCfg, CameraConfigError
+
+
+class RtspCameraStreamTests(unittest.TestCase):
+    def test_rtsp_adapter_can_start_and_join(self):
+        stop = threading.Event()
+        stop.set()
+        stream = RtspCameraStream(CameraCfg("test", "Test", "rtsp://example.invalid/test", 5), stop)
+
+        stream.start()
+        stream.join(timeout=1)
+
+        self.assertFalse(stream.is_alive())
 
 
 class CameraConfigTests(unittest.TestCase):
@@ -78,7 +92,7 @@ class CameraConfigTests(unittest.TestCase):
                 folder,
                 {"cameras": [{"id": "../../outside", "url": "clip.mp4"}]},
             )
-            with self.assertRaisesRegex(CameraConfigError, "ID kamera tidak aman"):
+            with self.assertRaisesRegex(CameraConfigError, "ID kamera tidak boleh memuat path separator"):
                 load_cameras(path, environ={})
 
     def test_dotenv_quotes_comments_and_existing_environment_wins(self):

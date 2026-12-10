@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gc
+import os
 import tempfile
 import threading
 import time
@@ -9,6 +10,7 @@ import warnings
 from pathlib import Path
 
 from dataclasses import replace
+from unittest.mock import patch
 
 from app import _auth, build_service, create_app, load_config
 from src.adapter.fake_query import FakeQueryInterpreter
@@ -255,7 +257,7 @@ class SearchServiceIntegrationTests(unittest.TestCase):
             service.start()
             service.set_query("orang")
             self.assertTrue(detector.started.wait(3.0))
-            with self.assertLogs("core.service", level="WARNING"):
+            with self.assertLogs("src.service.search", level="WARNING"):
                 service.stop(timeout=0.05)
             stopped_event_id = max(event.id for event in service.get_events())
             detector.release.set()
@@ -291,11 +293,17 @@ class AppTests(unittest.TestCase):
         self.assertGreater(len(config["components"]), 10)
         self.assertTrue(any(component["type"] == "chatbot" for component in config["components"]))
 
+    @patch.dict(os.environ, {}, clear=True)
     def test_authentication_is_required_and_rejects_example_password(self):
         with self.assertRaises(CameraConfigError):
             _auth(replace(load_config(), auth_user=None, auth_password=None))
         with self.assertRaises(CameraConfigError):
             _auth(replace(load_config(), auth_user="operator", auth_password="replace-with-password"))
+
+    @patch.dict(os.environ, {"DASHBOARD_USER": "env-user", "DASHBOARD_PASSWORD": "env-password"})
+    def test_environment_credentials_override_yaml(self):
+        config = replace(load_config(), auth_user="yaml-user", auth_password="yaml-password")
+        self.assertEqual(_auth(config), ("env-user", "env-password"))
 
 
 if __name__ == "__main__":

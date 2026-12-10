@@ -10,7 +10,8 @@ Group=cctv-search
 WorkingDirectory=/opt/cctv-chat-search
 EnvironmentFile=/etc/cctv-chat-search/credentials.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/opt/cctv-chat-search/.venv/bin/python app.py --server-name 127.0.0.1 --output /var/lib/cctv-chat-search/captures_vlm
+# Set app.output in config/config.yaml to /var/lib/cctv-chat-search/captures_vlm.
+ExecStart=/opt/cctv-chat-search/.venv/bin/python app.py
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=20
@@ -20,7 +21,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/cctv-chat-search
+StateDirectory=cctv-chat-search
 
 [Install]
 WantedBy=multi-user.target
